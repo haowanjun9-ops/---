@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抖音商城星广脚本审核平台-签到/一分购专用</title>
+<style>
+  :root {
+    --primary: #165DFF;
+    --primary-hover: #0e42d2;
+    --success: #00b42a;
+    --danger: #f53f3f;
+    --warning: #ff7d00;
+    --bg-main: #f4f6f9;
+    --card-bg: #ffffff;
+    --border-color: #e5e6eb;
+    --text-primary: #1d2129;
+    --text-secondary: #86909c;
+    --radius: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { background: var(--bg-main); padding: 24px 16px; font-size: 14px; color: var(--text-primary); line-height: 1.5; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  /* 顶部 Header */
+  .header {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.04);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .title { font-size: 22px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 8px; }
+  .desc { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .btn-export {
+    padding: 9px 18px;
+    border: 1px solid var(--border-color);
+    background: #fff;
+    color: var(--text-primary);
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+  .btn-export:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Tab 导航 */
+  .tab-wrap { display: flex; gap: 12px; margin-bottom: 20px; }
+  .tab-item {
+    padding: 12px 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: all 0.25s ease;
+  }
+  .tab-item.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 4px 12px rgba(22, 93, 255, 0.25);
+  }
+
+  /* 通用卡片及网格布局 */
+  .grid-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  @media (max-width: 992px) { .grid-layout { grid-template-columns: 1fr; } }
+  
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+    border: 1px solid rgba(0,0,0,0.02);
+  }
+  .card-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+  
+  .form-row { margin-bottom: 16px; }
+  .form-label { display: block; margin-bottom: 8px; font-weight: 600; }
+  .form-textarea {
+    width: 100%;
+    min-height: 180px;
+    padding: 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-textarea:focus { border-color: var(--primary); }
+  .batch-textarea { min-height: 120px; }
+  .tip-small { font-size: 12px; color: var(--text-secondary); margin-top: 8px; background: #f8f9fa; padding: 8px 12px; border-radius: 6px; }
+
+  /* 底部按钮栏 */
+  .bottom-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; }
+  .word-info { color: var(--text-secondary); font-size: 13px; }
+  .btn-group { display: flex; gap: 10px; }
+  .btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+  }
+  .btn-default { background: #f2f3f5; color: var(--text-primary); }
+  .btn-default:hover { background: #e5e6eb; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-write { background: var(--success); color: #fff; }
+  .btn-write:hover { background: #009c47; }
+
+  /* 违规高亮与审核结果 */
+  .highlight-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: #fafafa;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    white-space: pre-wrap;
+    line-height: 1.6;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+  .highlight-red { background: #ffece8; color: var(--danger); font-weight: 600; padding: 0 4px; border-radius: 4px; }
+  
+  .result-box { margin-top: 18px; padding: 16px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+  .result-safe { background: #e8ffea; color: #008030; border: 1px solid #b7f4c2; }
+  .result-danger { background: #ffece8; color: #d21919; border: 1px solid #fca5a5; }
+  .result-warning { background: #fff7e6; color: #d97000; border: 1px solid #ffd591; }
+  
+  .risk-item { padding: 10px 0; border-bottom: 1px dashed rgba(0,0,0,0.1); }
+  .risk-item:last-child { border-bottom: none; }
+  .risk-keyword { background: #ffccc7; color: #cf1322; padding: 2px 6px; border-radius: 4px; font-weight: 600; }
+  .fix-suggest { margin-top: 6px; color: var(--primary); font-size: 13px; }
+
+  .batch-item { padding: 12px; border-radius: 8px; background: #fafafa; margin-bottom: 8px; font-size: 13px; display: flex; justify-content: space-between; }
+  .batch-pass { border-left: 4px solid var(--success); }
+  .batch-fail { border-left: 4px solid var(--danger); }
+
+  .rewrite-box { margin-top: 16px; padding: 16px; background: #e8f3ff; border: 1px solid #bae0ff; border-radius: 8px; }
+  .rewrite-title { font-weight: 700; color: #0050b3; margin-bottom: 8px; }
+
+  /* 侧边新增红线配置面板 */
+  .rule-input-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+  .rule-input { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; outline: none; }
+  .rule-select { padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 6px; font-size: 13px; outline: none; background: #fff; }
+  .custom-word-tag { display: inline-flex; align-items: center; gap: 6px; background: #f0f5ff; border: 1px solid #adc6ff; color: #1d39c4; padding: 4px 8px; border-radius: 6px; font-size: 12px; margin: 0 4px 6px 0; }
+  .custom-word-del { cursor: pointer; color: var(--danger); font-weight: bold; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- 头部区域 -->
+  <div class="header">
+    <div>
+      <div class="title">📄 抖音商城星广脚本审核平台</div>
+      <div class="desc">实时校验签到与一分购素材红线，涵盖极限词、无门槛误导、价格与概率合规</div>
+    </div>
+    <button class="btn-export" id="exportBtn">导出审核报告</button>
+  </div>
+
+  <!-- Tab 切换 -->
+  <div class="tab-wrap">
+    <div class="tab-item active" data-tab="sign">签到素材审核</div>
+    <div class="tab-item" data-tab="fen">一分购素材审核</div>
+  </div>
+
+  <!-- 签到板块 -->
+  <div class="panel-sign panel">
+    <div class="grid-layout">
+      <!-- 左侧：单条与批量审核 -->
+      <div class="main-content">
+        <div class="card">
+          <div class="card-title">单条脚本精准审核</div>
+          <div class="form-row">
+            <textarea class="form-textarea" id="signInput" placeholder="粘贴签到类完整口播、字幕脚本...">如果这30元现金红包福利你要是看不上直接划走就行。
+但如果你喜欢一笔又一笔实实在在的收益，那你一定要下载抖音商城app。
+每天签到到就可以领取30元现金红包，真实有效，绝不套路。
+还能做任务加速解锁现金福利，平时没事刷一刷，收益多一点，省钱更省心，好用又靠谱。
+你不信？现在就点视频下方链接，下载试试看，你来找我！</textarea>
+            <div class="tip-small">📌 签到红线：提30元须搭配“买东西/下单”；不提下单需用“有机会”描述；禁用“直接领/零门槛/绝不套路”等词。</div>
+          </div>
+          <div class="highlight-box" id="signHighlight">违规高亮实时预览区...</div>
+          <div class="bottom-bar">
+            <div class="word-info">已输入 <span id="signWord">0</span> 字</div>
+            <div class="btn-group">
+              <button class="btn btn-default" id="signClear">清空</button>
+              <button class="btn btn-primary" id="signAudit">一键审核</button>
+              <button class="btn btn-write" id="signRewrite">合规一键改写</button>
+            </div>
+          </div>
+          <div class="result-box" id="signResult" style="background:#f8f9fa;">点击一键审核查看违规报告</div>
+          <div class="rewrite-box" id="signRewriteBox" style="display:none;">
+            <div class="rewrite-title">✅ 自动优化合规文案</div>
+            <div id="signRewriteText"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">批量脚本检测（一行一条）</div>
+          <textarea class="form-textarea batch-textarea" id="signBatchInput" placeholder="每行一条脚本，按回车分隔..."></textarea>
+          <div class="bottom-bar">
+            <div></div>
+            <button class="btn btn-primary" id="signBatchAudit">批量检测全部</button>
+          </div>
+          <div id="signBatchResult" style="margin-top: 14px;"></div>
+        </div>
+      </div>
+
+      <!-- 右侧：新增最新红线管理区 -->
+      <div class="side-content">
+        <div class="card">
+          <div class="card-title">➕ 自定义新增红线词</div>
+          <div class="rule-input-group">
+            <select class="rule-select" id="customType">
+              <option value="kw">普通违规词/短语</option>
+              <option value="reg">正则逻辑模式</option>
+            </select>
+            <input type="text" class="rule-input" id="customKw" placeholder="输入违规关键词（如：动动手指）">
+            <input type="text" class="rule-input" id="customDesc" placeholder="违规原因描述（选填）">
+            <input type="text" class="rule-input" id="customFix" placeholder="修改建议（选填）">
+            <button class="btn btn-primary" id="addRuleBtn" style="width:100%;">添加至词库</button>
+          </div>
+          <div style="margin-top: 12px;">
+            <div style="font-weight:600; margin-bottom:8px; font-size:13px;">已保存的自定义红线：</div>
+            <div id="customWordContainer"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一分购板块 -->
+  <div class="panel-fen panel" style="display:none;">
+    <div class="grid-layout">
+      <div class="main-content">
+        <div class="card">
+          <div class="card-title">单条脚本精准审核</div>
+          <div class="form-row">
+            <textarea class="form-textarea" id="fenInput" placeholder="粘贴一分购活动完整脚本...">新人领8元无门槛券，券后1分钱买好物，全网最低价，顶级福利，独家活动模板批量投放</textarea>
+            <div class="tip-small">📌 一分购红线：8元券前必须带“最高”；价格须追加“起”；禁用全网最低/顶级等极限词。</div>
+          </div>
+          <div class="highlight-box" id="fenHighlight">违规高亮实时预览区...</div>
+          <div class="bottom-bar">
+            <div class="word-info">已输入 <span id="fenWord">0</span> 字</div>
+            <div class="btn-group">
+              <button class="btn btn-default" id="fenClear">清空</button>
+              <button class="btn btn-primary" id="fenAudit">一键审核</button>
+              <button class="btn btn-write" id="fenRewrite">合规一键改写</button>
+            </div>
+          </div>
+          <div class="result-box" id="fenResult" style="background:#f8f9fa;">点击一键审核查看违规报告</div>
+          <div class="rewrite-box" id="fenRewriteBox" style="display:none;">
+            <div class="rewrite-title">✅ 自动优化合规文案</div>
+            <div id="fenRewriteText"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">批量脚本检测（一行一条）</div>
+          <textarea class="form-textarea batch-textarea" id="fenBatchInput" placeholder="每行一条脚本，按回车分隔..."></textarea>
+          <div class="bottom-bar">
+            <div></div>
+            <button class="btn btn-primary" id="fenBatchAudit">批量检测全部</button>
+          </div>
+          <div id="fenBatchResult" style="margin-top: 14px;"></div>
+        </div>
+      </div>
+
+      <!-- 右侧同样展示配置区 -->
+      <div class="side-content">
+        <div class="card">
+          <div class="card-title">ℹ️ 提示</div>
+          <p style="color:var(--text-secondary); font-size:13px;">自定义红线词库为全局共享，在此添加的违规词会在“签到”与“一分购”两个模块同时生效并保存在本地。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= 全局 DOM 与变量定义 =================
+const tabItems = document.querySelectorAll('.tab-item');
+const panelSign = document.querySelector('.panel-sign');
+const panelFen = document.querySelector('.panel-fen');
+
+const signInput = document.getElementById('signInput');
+const signWord = document.getElementById('signWord');
+const signHighlight = document.getElementById('signHighlight');
+const signClear = document.getElementById('signClear');
+const signAudit = document.getElementById('signAudit');
+const signResult = document.getElementById('signResult');
+const signRewrite = document.getElementById('signRewrite');
+const signRewriteBox = document.getElementById('signRewriteBox');
+const signRewriteText = document.getElementById('signRewriteText');
+const signBatchInput = document.getElementById('signBatchInput');
+const signBatchAudit = document.getElementById('signBatchAudit');
+const signBatchResult = document.getElementById('signBatchResult');
+
+const fenInput = document.getElementById('fenInput');
+const fenWord = document.getElementById('fenWord');
+const fenHighlight = document.getElementById('fenHighlight');
+const fenClear = document.getElementById('fenClear');
+const fenAudit = document.getElementById('fenAudit');
+const fenResult = document.getElementById('fenResult');
+const fenRewrite = document.getElementById('fenRewrite');
+const fenRewriteBox = document.getElementById('fenRewriteBox');
+const fenRewriteText = document.getElementById('fenRewriteText');
+const fenBatchInput = document.getElementById('fenBatchInput');
+const fenBatchAudit = document.getElementById('fenBatchAudit');
+const fenBatchResult = document.getElementById('fenBatchResult');
+const exportBtn = document.getElementById('exportBtn');
+
+// 板块切换
+tabItems.forEach(t => {
+  t.onclick = () => {
+    tabItems.forEach(i => i.classList.remove('active'));
+    t.classList.add('active');
+    if(t.dataset.tab === 'sign') {
+      panelSign.style.display = 'block'; panelFen.style.display = 'none';
+    } else {
+      panelSign.style.display = 'none'; panelFen.style.display = 'block';
+    }
+  }
+});
+
+// ================= 规则库与动态词库 =================
+let customRules = JSON.parse(localStorage.getItem('douyin_custom_rules') || '[]');
+
+const limitWords = {
+  list: ["最", "第一", "唯一", "独家", "顶级", "终极", "永久", "国家级", "世界级", "绝无仅有", "全国第一", "全网最低价", "最好", "最佳", "史低价"],
+  desc: "使用了绝对化极限词，违背广告法合规要求",
+  fix: "删除极限词，替换为性价比高、多款可选等中性描述"
+};
+
+const sameWords = {
+  list: ["同质化", "模板化", "批量", "AI生成", "多账号", "矩阵营销"],
+  desc: "包含批量化/AI风控高危关键词",
+  fix: "删除相关表述，采用原创口语化表达"
+};
+
+const signRules = [
+  { reg: /签到.*30(元|块|现金|红包)/, keyword: "签到搭配30元/现金/红包", level: "danger", desc: "签到直接领30元现金违规，实际需要满足下单限制", fix: "建议修改为：签到有机会领30元红包，下单可抵扣" },
+  { reg: /签到.*(就可以领取|就能领取|可领取|直接领|马上领|轻松领)/, keyword: "签到+无门槛诱导", level: "danger", desc: "利益点描述过于简易，与端内路径不符", fix: "增加“下单抵扣”或“有机会”等限定词" },
+  { list: ["不用拉人助力", "没有复杂任务", "绝不套路", "无套路", "零门槛领30", "白给30", "不用下单", "无需下单"], level: "danger", desc: "弱化活动门槛或否定下单条件", fix: "删除相关描述，明确标注使用门槛" }
+];
+
+const fenRules = [
+  { reg: /8元(?!最高)/, keyword: "8元优惠券未加「最高」", level: "danger", desc: "8元无门槛券前必须补充「最高」限定词", fix: "修改为：最高8元无门槛优惠券" },
+  { reg: /0\.01元(?!起)|1分钱(?!起)/, keyword: "价格未带「起」", level: "danger", desc: "一分购展示价格必须后缀带有「起」字", fix: "修改为：0.01元起 / 1分钱起" }
+];
+
+// 渲染自定义红线词标签
+function renderCustomRules() {
+  const container = document.getElementById('customWordContainer');
+  if(customRules.length === 0) {
+    container.innerHTML = `<span style="color:var(--text-secondary);font-size:12px;">暂无自定义规则</span>`;
+    return;
+  }
+  container.innerHTML = customRules.map((r, i) => `
+    <span class="custom-word-tag">
+      ${r.type === 'reg' ? '[正则]' : ''} ${r.keyword}
+      <span class="custom-word-del" onclick="removeRule(${i})">×</span>
+    </span>
+  `).join('');
+}
+
+function removeRule(index) {
+  customRules.splice(index, 1);
+  localStorage.setItem('douyin_custom_rules', JSON.stringify(customRules));
+  renderCustomRules();
+}
+
+document.getElementById('addRuleBtn').onclick = () => {
+  const type = document.getElementById('customType').value;
+  const kw = document.getElementById('customKw').value.trim();
+  const desc = document.getElementById('customDesc').value.trim() || '命中自定义最新红线词';
+  const fix = document.getElementById('customFix').value.trim() || '请根据最新政策修改相关表达';
+
+  if(!kw) return alert('请输入关键词或正则表达式');
+  
+  if(type === 'reg') {
+    try { new RegExp(kw); } catch(e) { return alert('输入的正则表达式格式不正确'); }
+  }
+
+  customRules.push({ type, keyword: kw, desc, fix, level: 'danger' });
+  localStorage.setItem('douyin_custom_rules', JSON.stringify(customRules));
+  document.getElementById('customKw').value = '';
+  renderCustomRules();
+};
+
+// ================= 核心审核逻辑 =================
+function countWord(input, dom) {
+  input.addEventListener('input', () => dom.innerText = input.value.length);
+}
+countWord(signInput, signWord); countWord(fenInput, fenWord);
+
+function checkAllRisk(text, type) {
+  let risks = [];
+  let hitKw = [];
+
+  // 1. 检验自定义最新红线
+  customRules.forEach(r => {
+    if(r.type === 'kw' && text.includes(r.keyword)) {
+      risks.push({ keyword: `【自定义】${r.keyword}`, level: r.level, desc: r.desc, fix: r.fix });
+      hitKw.push(r.keyword);
+    } else if(r.type === 'reg') {
+      const reg = new RegExp(r.keyword, 'g');
+      const m = text.match(reg);
+      if(m) {
+        risks.push({ keyword: `【自定义正则】${r.keyword}`, level: r.level, desc: r.desc, fix: r.fix });
+        m.forEach(matchText => hitKw.push(matchText));
+      }
+    }
+  });
+
+  // 2. 极限词与同质化
+  limitWords.list.forEach(kw => {
+    if(text.includes(kw)) {
+      risks.push({ keyword: kw, level: "warning", desc: limitWords.desc, fix: limitWords.fix });
+      hitKw.push(kw);
+    }
+  });
+  sameWords.list.forEach(kw => {
+    if(text.includes(kw)) {
+      risks.push({ keyword: kw, level: "danger", desc: sameWords.desc, fix: sameWords.fix });
+      hitKw.push(kw);
+    }
+  });
+
+  // 3. 专属板块规则
+  const currentRules = type === 'sign' ? signRules : fenRules;
+  currentRules.forEach(rule => {
+    if(rule.reg) {
+      const m = text.match(rule.reg);
+      if(m) {
+        risks.push({ keyword: rule.keyword, level: rule.level, desc: rule.desc, fix: rule.fix });
+        hitKw.push(m[0]);
+      }
+    } else if(rule.list) {
+      rule.list.forEach(kw => {
+        if(text.includes(kw)) {
+          risks.push({ keyword: kw, level: rule.level, desc: rule.desc, fix: rule.fix });
+          hitKw.push(kw);
+        }
+      });
+    }
+  });
+
+  hitKw = [...new Set(hitKw)].sort((a,b) => b.length - a.length);
+  return { risks, hitKw };
+}
+
+function getHighlightText(text, riskKwList) {
+  let html = text;
+  riskKwList.forEach(kw => {
+    html = html.replaceAll(kw, `<span class="highlight-red">${kw}</span>`);
+  });
+  return html;
+}
+
+function createRewrite(text, type, risks) {
+  let newText = text;
+  // 自定义关键词替换
+  customRules.forEach(r => {
+    if(r.type === 'kw') newText = newText.replaceAll(r.keyword, '');
+  });
+  limitWords.list.forEach(kw => newText = newText.replaceAll(kw, "多款可选"));
+  sameWords.list.forEach(kw => newText = newText.replaceAll(kw, ""));
+
+  if(type === 'sign') {
+    newText = newText.replace(/签到就可以领取30/g, "签到有机会领取30元，下单可抵扣")
+                     .replace(/直接到账/g, "以端内页面展示为准")
+                     .replace(/绝不套路|无套路|不用下单/g, "");
+  } else {
+    newText = newText.replace(/8元无门槛券/g, "最高8元无门槛优惠券")
+                     .replace(/0.01元/g, "0.01元起")
+                     .replace(/1分钱/g, "1分钱起");
+  }
+  return newText;
+}
+
+function renderResult(boxDom, risks) {
+  if(risks.length === 0) {
+    boxDom.className = "result-box result-safe";
+    boxDom.innerHTML = "✅ 脚本符合当前红线规则，可正常提交投放。";
+  } else {
+    const dangerNum = risks.filter(i => i.level === 'danger').length;
+    boxDom.className = dangerNum > 0 ? "result-box result-danger" : "result-box result-warning";
+    let html = `<strong>${dangerNum > 0 ? '❌ 发现违规内容' : '⚠️ 存在风控风险'} (共 ${risks.length} 处)</strong>`;
+    risks.forEach(item => {
+      html += `
+        <div class="risk-item">
+          <div>${item.desc} | 命中项：<span class="risk-keyword">${item.keyword}</span></div>
+          <div class="fix-suggest">💡 建议修改：${item.fix}</div>
+        </div>`;
+    });
+    boxDom.innerHTML = html;
+  }
+}
+
+// ================= 事件绑定 =================
+// 签到事件
+signAudit.onclick = () => {
+  const text = signInput.value.trim();
+  if(!text) return;
+  const { risks, hitKw } = checkAllRisk(text, 'sign');
+  signHighlight.innerHTML = getHighlightText(text, hitKw);
+  renderResult(signResult, risks);
+  signRewriteBox.style.display = "none";
+};
+signRewrite.onclick = () => {
+  const text = signInput.value.trim();
+  if(!text) return alert("请先输入脚本");
+  const { risks } = checkAllRisk(text, 'sign');
+  signRewriteText.innerText = createRewrite(text, 'sign', risks);
+  signRewriteBox.style.display = "block";
+};
+signClear.onclick = () => {
+  signInput.value = ""; signWord.innerText = "0";
+  signHighlight.innerHTML = "违规高亮实时预览区...";
+  signResult.className = "result-box"; signResult.style.background = "#f8f9fa";
+  signResult.innerHTML = "点击一键审核查看违规报告";
+  signRewriteBox.style.display = "none";
+};
+signBatchAudit.onclick = () => {
+  const lines = signBatchInput.value.trim().split("\n").filter(l => l.trim());
+  if(!lines.length) return alert("请输入需要批量审核的内容");
+  signBatchResult.innerHTML = lines.map((line, idx) => {
+    const { risks } = checkAllRisk(line, 'sign');
+    const pass = risks.length === 0;
+    return `<div class="batch-item ${pass ? 'batch-pass' : 'batch-fail'}">
+      <span>脚本 ${idx+1}: ${line.slice(0, 40)}...</span>
+      <strong>${pass ? '✅ 合规' : '❌ 违规 ' + risks.length + ' 处'}</strong>
+    </div>`;
+  }).join('');
+};
+
+// 一分购事件
+fenAudit.onclick = () => {
+  const text = fenInput.value.trim();
+  if(!text) return;
+  const { risks, hitKw } = checkAllRisk(text, 'fen');
+  fenHighlight.innerHTML = getHighlightText(text, hitKw);
+  renderResult(fenResult, risks);
+  fenRewriteBox.style.display = "none";
+};
+fenRewrite.onclick = () => {
+  const text = fenInput.value.trim();
+  if(!text) return alert("请先输入脚本");
+  const { risks } = checkAllRisk(text, 'fen');
+  fenRewriteText.innerText = createRewrite(text, 'fen', risks);
+  fenRewriteBox.style.display = "block";
+};
+fenClear.onclick = () => {
+  fenInput.value = ""; fenWord.innerText = "0";
+  fenHighlight.innerHTML = "违规高亮实时预览区...";
+  fenResult.className = "result-box"; fenResult.style.background = "#f8f9fa";
+  fenResult.innerHTML = "点击一键审核查看违规报告";
+  fenRewriteBox.style.display = "none";
+};
+fenBatchAudit.onclick = () => {
+  const lines = fenBatchInput.value.trim().split("\n").filter(l => l.trim());
+  if(!lines.length) return alert("请输入需要批量审核的内容");
+  fenBatchResult.innerHTML = lines.map((line, idx) => {
+    const { risks } = checkAllRisk(line, 'fen');
+    const pass = risks.length === 0;
+    return `<div class="batch-item ${pass ? 'batch-pass' : 'batch-fail'}">
+      <span>脚本 ${idx+1}: ${line.slice(0, 40)}...</span>
+      <strong>${pass ? '✅ 合规' : '❌ 违规 ' + risks.length + ' 处'}</strong>
+    </div>`;
+  }).join('');
+};
+
+// 导出报告
+exportBtn.onclick = () => {
+  const activeTab = document.querySelector('.tab-item.active').dataset.tab;
+  const text = activeTab === 'sign' ? signInput.value : fenInput.value;
+  if(!text) return alert("当前没有可导出的脚本内容");
+  const { risks } = checkAllRisk(text, activeTab);
+  
+  const content = `抖音商城星广脚本审核报告
+板块：${activeTab === 'sign' ? '签到素材' : '一分购素材'}
+生成时间：${new Date().toLocaleString()}
+风险数量：${risks.length}
+------------------------------------------------
+【脚本原文】
+${text}
+
+【详细违规清单】
+${risks.length === 0 ? '无违规项，通过审核' : risks.map((r,i) => `${i+1}. [${r.keyword}] - ${r.desc} (建议: ${r.fix})`).join('\n')}
+`;
+
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `审核报告_${new Date().getTime()}.txt`;
+  a.click();
+};
+
+// 初始化自定义红线渲染
+renderCustomRules();
+</script>
+</body>
+</html>
